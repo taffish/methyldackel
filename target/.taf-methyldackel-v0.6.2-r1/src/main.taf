@@ -1,0 +1,49 @@
+<shell>
+# Storage discovery only; the user still explicitly selects extract -M.
+taf_methyldackel_mount() {
+    taf_md_backend="$1"
+    taf_md_root="${TAFFISH_METHYLDACKEL_RESOURCE_INSTALL_ROOT:-}"
+    taf_md_target="/resource-install"
+    if test -z "$taf_md_root"; then
+        case "${TAFFISH_METHYLDACKEL_RESOURCE_AUTO_MOUNT:-1}" in
+            0) return ;;
+            1) ;;
+            *) printf >&2 'taf-methyldackel: RESOURCE_AUTO_MOUNT must be 0 or 1\n'; printf -- '--invalid-methyldackel-resource'; return ;;
+        esac
+        taf_md_target="/methyldackel-resource:ro"
+        taf_md_root="${TAFFISH_METHYLDACKEL_RESOURCE_PATH:-}"
+        taf_md_id="${TAFFISH_METHYLDACKEL_RESOURCE_ID:-}"
+        if test -z "$taf_md_root" && test -z "$taf_md_id" && test "${TAFFISH_METHYLDACKEL_RESOURCE_PATH+x}" != x; then return; fi
+        if test -z "$taf_md_root" && test -n "$taf_md_id"; then
+            case "$taf_md_id" in
+                .*|*[!A-Za-z0-9_.-]*) printf >&2 'taf-methyldackel: invalid resource ID\n'; printf -- '--invalid-methyldackel-resource'; return ;;
+            esac
+            for taf_md_base in "${TAFFISH_USER_HOME:-${HOME:-}/.local/share/taffish}" "${TAFFISH_SYSTEM_HOME:-/usr/local/share/taffish}" /usr/local/share/taffish /opt/taffish; do
+                taf_md_candidate="$taf_md_base/resources/methyldackel/$taf_md_id"
+                if test -e "$taf_md_candidate" || test -L "$taf_md_candidate"; then taf_md_root="$taf_md_candidate"; break; fi
+            done
+        fi
+        if test -z "$taf_md_root" || ! command -v python3 >/dev/null 2>&1; then
+            printf >&2 'taf-methyldackel: selected resource missing, or host Python 3 unavailable; see resource setup/manual bind in README\n'
+            printf -- '--invalid-methyldackel-resource'; return
+        fi
+        taf_md_root="$(CDPATH= cd -- "$taf_md_root" 2>/dev/null && pwd -P)" || taf_md_root=""
+        if test -z "$taf_md_root" || ! python3 -I -B "::*LOADDIR*::/resource_validation.py" "$taf_md_root" "$taf_md_id"; then
+            printf >&2 'taf-methyldackel: invalid resource; no download or fallback; run methyldackel-resources verify\n'
+            printf -- '--invalid-methyldackel-resource'; return
+        fi
+    fi
+    taf_md_root="$(CDPATH= cd -- "$taf_md_root" 2>/dev/null && pwd -P)" || taf_md_root=""
+    case "$taf_md_root" in
+        ""|*[!A-Za-z0-9_./+-]*)
+            printf >&2 'taf-methyldackel: automatic binds require an existing physical path using letters/digits/_/./+/-; use manual bind for other paths\n'
+            printf -- '--invalid-methyldackel-resource'; return ;;
+    esac
+    if test "$taf_md_backend" = apptainer; then
+        printf -- '--bind=%s:%s' "$taf_md_root" "$taf_md_target"
+    else
+        printf -- '--volume=%s:%s' "$taf_md_root" "$taf_md_target"
+    fi
+}
+<taf-app:container:ghcr.io/taffish/methyldackel:0.6.2-r1$@[docker/podman: $(taf_methyldackel_mount docker)][docker: --user=$(id -u):$(id -g)][podman: --userns=keep-id --user=$(id -u):$(id -g)][apptainer: $(taf_methyldackel_mount apptainer)]>
+MethylDackel ::*ARGV*::

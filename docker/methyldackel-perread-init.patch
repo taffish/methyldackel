@@ -1,0 +1,11 @@
+--- a/perRead.c
++++ b/perRead.c
+@@ -294,6 +294,8 @@ int perRead_main(int argc, char *argv[]) {
+     config.ignoreFlags = 0;
+     config.requireFlags = 0;
+     config.nThreads = 1;
++    config.minInsertSize = 0;
++    config.maxInsertSize = 2000;
+     config.chunkSize = 1000000;
+ 
+     static struct option lopts[] = {

@@ -1,0 +1,16 @@
+--- a/extract.c
++++ b/extract.c
+@@ -936,7 +936,12 @@
+             config.outputBB = 1;
+             break;
+         case 'N':
+-            config.outBBMName = strcat(optarg, ".bbm");
++            config.outBBMName = malloc(strlen(optarg) + 5);
++            if(config.outBBMName == NULL) {
++                fprintf(stderr, "Couldn't allocate BBM output filename!\n");
++                return 1;
++            }
++            sprintf(config.outBBMName, "%s.bbm", optarg);
+             config.outputBB = 1;
+             break;
+         case 'B':

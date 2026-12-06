@@ -1,0 +1,6 @@
+.git
+target
+._*
+**/._*
+**/__pycache__
+**/*.pyc

@@ -1,7 +1,7 @@
-methyldackel 0.6.1-r1
+methyldackel 0.6.2-r1
 
 Purpose:
-  Run MethylDackel 0.6.1 for methylation extraction and diagnostics from
+  Run MethylDackel 0.6.2 for methylation extraction and diagnostics from
   coordinate-sorted bisulfite-sequencing BAM or CRAM alignments.
 
 Usage:
@@ -17,8 +17,9 @@ Common workflows:
   taf-methyldackel MethylDackel mbias reference.fa sample.bam sample
   taf-methyldackel MethylDackel perRead -o sample.per-read.tsv reference.fa sample.bam
 
-Packaged command:
-  MethylDackel    Upstream 0.6.1 executable with all four subcommands.
+Packaged commands:
+  MethylDackel             Upstream analysis with all four subcommands.
+  methyldackel-resources   Explicit Bismap install/list/verify; see README setup.
 
 Subcommands:
   extract         Write per-site or merged CpG/CHG/CHH methylation metrics.
@@ -53,21 +54,29 @@ Key outputs:
   <prefix>_<strand>.svg       Default mbias strand plots.
   mergeContext/perRead output Standard output unless -o is supplied.
 
-Platform and resources:
-  Native linux/amd64 and linux/arm64 images are provided.
+Resources and paths:
+  Select a backend with TAFFISH_CONTAINER_BACKEND=docker, podman or apptainer;
+  the wrapper supplies its backend-specific resource mounts automatically.
   Use -@ INT for upstream multithreading where the subcommand supports it.
-  HTSlib/libcurl URL access is available; network and credentials are managed
-  by the user. Package smoke tests do not require network access.
+  Bismap is optional; normal extraction does not download or need a database.
+  Set TAFFISH_METHYLDACKEL_RESOURCE_ID for an installed member, or set
+  TAFFISH_METHYLDACKEL_RESOURCE_PATH to its prepared root; mount is read-only.
+  Use -M /methyldackel-resource/mappability.bw explicitly to select that track.
+  Set TAFFISH_METHYLDACKEL_RESOURCE_AUTO_MOUNT=0 to use manual mounts instead.
+  Downloads require --allow-network --accept-resource-terms; review README.
+  Space paths need literal quotes, for example: -o '"sample output"'
 
 Boundaries:
   This app does not include a bisulfite aligner, samtools, references, or a
   project-specific filtering policy.
   Upstream warns that perRead is incorrect for alignments spanning over 10 kb.
+  This patched perRead accepts absolute BAM TLEN 0-2000 inclusive; upstream
+  0.6.2 provides no perRead option to change those insert-size limits.
   Review mbias plots and filtering thresholds for each experiment.
 
 Detailed documentation:
   https://github.com/taffish/methyldackel
-  https://github.com/dpryan79/MethylDackel/blob/0.6.1/README.md
+  https://github.com/dpryan79/MethylDackel/blob/0.6.2/README.md
 
 Wrapper options:
   taf-methyldackel --help       Show this TAFFISH help.

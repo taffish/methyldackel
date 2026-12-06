@@ -1,0 +1,6 @@
+{
+  "artifact": "taf-methyldackel-v0.6.2-r1",
+  "schema": "taffish.build/v1",
+  "source_sha256": "c658efa272153f2fd6bca5cecbee202cc0e147e54abfd842fe381e2ca5538f03",
+  "wrapper_sha256": "041ea08adec68595d942a9460187fc949c25bd90ecd963602b1996a570f9bcbe"
+}
