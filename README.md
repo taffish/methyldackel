@@ -1,74 +1,33 @@
-# methyldackel
+# MethylDackel
 
-`methyldackel` packages [MethylDackel](https://github.com/dpryan79/MethylDackel)
-for TAFFISH.
+MethylDackel extracts methylation levels from bisulfite sequencing alignments and reports potential biases.
 
-Package identity:
+> If you use TAFFISH in your research, please [cite the TAFFISH paper](https://doi.org/10.1093/bioinformatics/btag825).
 
-- name: `methyldackel`
-- command: `taf-methyldackel`
-- kind: `tool`
-- version: `0.6.2-r1`
-- TAFFISH app license: Apache-2.0
-- upstream license: MIT
+**TAFFISH Tool** · `methyldackel` · `0.6.2-r1` · [Upstream](https://github.com/dpryan79/MethylDackel) · [TAFFISH Hub](https://taffish.github.io/en/apps/methyldackel/0.6.2-r1/)
+
+**[Installation](#installation) · [Quick Start](#quick-start) · [Usage](#usage) · [Inputs and Outputs](#inputs-and-outputs) · [Technical Details](#technical-details) · [Citation](#license-and-citation)**
 
 ## Installation
 
-After this release is published and indexed, use `taf update` followed by
-`taf install methyldackel 0.6.2-r1`. For an unpublished local checkout,
-maintainers can use `taf install --from .` from the app root. TAFFISH and a
-working Docker, Podman or Apptainer backend are prerequisites; the libraries
-needed inside the container are included in the image.
+New to TAFFISH? [Install TAFFISH](https://github.com/taffish/taffish-docs/blob/main/en/quick-start.en.md#install-taffish) and prepare a supported container backend first.
 
-## What This App Packages
+Container platforms: `linux/amd64`, `linux/arm64`.
 
-The image builds MethylDackel 0.6.2 from the fixed official `0.6.2` source tag
-(commit `1f4a193da23fd847d5764387c95b967f85d8cd97`). It includes two documented
-minimal patches. First, initialize `perRead`'s insert-size limits to **0 and 2000**,
-matching this release's `extract`/`mbias` defaults. Upstream added a filter but
-left these fields uninitialized in `perRead`, causing ordinary reads to be lost.
-The filter, methylation calculations, thresholds and output formats are not
-rewritten. This is **not** identical to 0.6.1's unfiltered insert-size behavior:
-`perRead` now accepts absolute BAM TLEN 0–2000 inclusive; 0.6.2 exposes no
-`perRead` option to change those limits. Use this app only when that range is
-appropriate. The previous ARM64 `getopt_long()` fix is already upstream and is
-not applied again. Second, allocate an output-name buffer for `extract -N`
-instead of appending into the original argument, which could corrupt the next
-argument or cause an invalid free. The upstream behavior of appending `.bbm`
-is retained: `-N output` writes `output.bbm`; `-N output.bbm` writes
-`output.bbm.bbm`. BBM contents and mappability calculations are unchanged.
-The image uses Debian's
-HTSlib runtime and a statically linked libBigWig implementation while preserving
-HTSlib/libcurl support for BAM, CRAM, and supported remote inputs. The TAFFISH
-entrypoint is deliberately thin and does not alter upstream arguments or output.
+```sh
+taf update
+taf install methyldackel 0.6.2-r1
+```
 
-## Scope
+## Quick Start
 
-This app supports all four upstream subcommands:
+Use an indexed reference (`reference.fa`) and a matching coordinate-sorted, indexed BAM (`sample.sorted.bam`).
 
-- `extract`: per-cytosine or merged CpG/CHG/CHH methylation metrics, including
-  bedGraph, methylKit, fraction, count, logit, cytosine-report, bigWig
-  mappability, and BBM options.
-- `mbias`: position-dependent methylation-bias metrics as SVG or tabular output.
-- `mergeContext`: merge previously extracted single-cytosine metrics into
-  per-CpG or per-CHG records.
-- `perRead`: per-read CpG methylation summaries.
+```sh
+taf-methyldackel-v0.6.2-r1 MethylDackel extract reference.fa sample.sorted.bam -o sample
+```
 
-This app does not include a bisulfite aligner, read trimmer, reference genome,
-or project-specific filtering policy. No external database is required.
-
-## Container Contents
-
-- `MethylDackel`: the upstream 0.6.2 command-line program with the patches above.
-- `methyldackel-resources`: explicit single-member Bismap installation/verification.
-- HTSlib and libcurl runtime libraries for BAM/CRAM and supported URL access.
-- libBigWig linked into MethylDackel for mappability bigWig and BBM paths.
-- Upstream README, changelog, BBM specification, license, source provenance,
-  and minimal smoke fixtures under `/opt/methyldackel/share`.
-
-`samtools` is not bundled. It is not an executable dependency of MethylDackel;
-use a separate TAFFISH app when explicit `faidx` or alignment indexing is
-needed.
+Look for CpG methylation estimates in `sample_CpG.bedGraph`.
 
 ## Usage
 
@@ -129,7 +88,17 @@ Treat arguments as shell command text, not untrusted data. Prefer simple file
 names when a name contains shell metacharacters. Docker and Podman run as the
 invoking user so retained outputs are not root-owned.
 
-## Inputs and Indexes
+### TAFFISH help
+
+```sh
+taf-methyldackel-v0.6.2-r1 --help
+```
+
+See [this release on TAFFISH Hub](https://taffish.github.io/en/apps/methyldackel/0.6.2-r1/) for the original help and, where available, structured guides, parameters and command previews.
+
+## Inputs and Outputs
+
+### Inputs and Indexes
 
 `extract`, `mbias`, and `perRead` expect coordinate-sorted BAM or CRAM input.
 The reference FASTA and alignment should be indexed. HTSlib can create a
@@ -143,7 +112,7 @@ subcommands. MethylDackel applies upstream defaults for MAPQ, base quality,
 alignment flags, overlapping mates, duplicate handling, and conversion
 efficiency; review `MethylDackel extract --help` before production analysis.
 
-## Outputs
+### Outputs
 
 `extract` writes one or more files beside the requested `-o` prefix, normally
 including `<prefix>_CpG.bedGraph` and optional CHG/CHH or alternate-format
@@ -161,7 +130,99 @@ download controls.
 Mount or run from a host directory where output should be retained. TAFFISH
 forwards standard input, standard output, and standard error.
 
-## Resources, Networking, and Platform
+## Technical Details
+
+Release: [v0.6.2-r1](https://github.com/taffish/methyldackel/tree/v0.6.2-r1) · [Package manifest](https://github.com/taffish/methyldackel/blob/25ce855d0ec6cbd45267841876d8b452ac38f1b5/taffish.toml) · Image: `ghcr.io/taffish/methyldackel:0.6.2-r1`
+
+<details>
+<summary>Package overview</summary>
+
+`methyldackel` packages [MethylDackel](https://github.com/dpryan79/MethylDackel)
+for TAFFISH.
+
+Package identity:
+
+- name: `methyldackel`
+- command: `taf-methyldackel`
+- kind: `tool`
+- version: `0.6.2-r1`
+- TAFFISH app license: Apache-2.0
+- upstream license: MIT
+
+</details>
+
+<details>
+<summary>Installation notes and alternatives</summary>
+
+Use `taf update` followed by
+`taf install methyldackel 0.6.2-r1`. For a local source checkout,
+maintainers can use `taf install --from .` from the app root. TAFFISH and a
+working Docker, Podman or Apptainer backend are prerequisites; the libraries
+needed inside the container are included in the image.
+
+</details>
+
+<details>
+<summary>What This App Packages</summary>
+
+The image builds MethylDackel 0.6.2 from the fixed official `0.6.2` source tag
+(commit `1f4a193da23fd847d5764387c95b967f85d8cd97`). It includes two documented
+minimal patches. First, initialize `perRead`'s insert-size limits to **0 and 2000**,
+matching this release's `extract`/`mbias` defaults. Upstream added a filter but
+left these fields uninitialized in `perRead`, causing ordinary reads to be lost.
+The filter, methylation calculations, thresholds and output formats are not
+rewritten. This is **not** identical to 0.6.1's unfiltered insert-size behavior:
+`perRead` now accepts absolute BAM TLEN 0–2000 inclusive; 0.6.2 exposes no
+`perRead` option to change those limits. Use this app only when that range is
+appropriate. The previous ARM64 `getopt_long()` fix is already upstream and is
+not applied again. Second, allocate an output-name buffer for `extract -N`
+instead of appending into the original argument, which could corrupt the next
+argument or cause an invalid free. The upstream behavior of appending `.bbm`
+is retained: `-N output` writes `output.bbm`; `-N output.bbm` writes
+`output.bbm.bbm`. BBM contents and mappability calculations are unchanged.
+The image uses Debian's
+HTSlib runtime and a statically linked libBigWig implementation while preserving
+HTSlib/libcurl support for BAM, CRAM, and supported remote inputs. The TAFFISH
+entrypoint is deliberately thin and does not alter upstream arguments or output.
+
+</details>
+
+<details>
+<summary>Scope</summary>
+
+This app supports all four upstream subcommands:
+
+- `extract`: per-cytosine or merged CpG/CHG/CHH methylation metrics, including
+  bedGraph, methylKit, fraction, count, logit, cytosine-report, bigWig
+  mappability, and BBM options.
+- `mbias`: position-dependent methylation-bias metrics as SVG or tabular output.
+- `mergeContext`: merge previously extracted single-cytosine metrics into
+  per-CpG or per-CHG records.
+- `perRead`: per-read CpG methylation summaries.
+
+This app does not include a bisulfite aligner, read trimmer, reference genome,
+or project-specific filtering policy. No external database is required.
+
+</details>
+
+<details>
+<summary>Container Contents</summary>
+
+- `MethylDackel`: the upstream 0.6.2 command-line program with the patches above.
+- `methyldackel-resources`: explicit single-member Bismap installation/verification.
+- HTSlib and libcurl runtime libraries for BAM/CRAM and supported URL access.
+- libBigWig linked into MethylDackel for mappability bigWig and BBM paths.
+- Upstream README, changelog, BBM specification, license, source provenance,
+  and minimal smoke fixtures under `/opt/methyldackel/share`.
+
+`samtools` is not bundled. It is not an executable dependency of MethylDackel;
+use a separate TAFFISH app when explicit `faidx` or alignment indexing is
+needed.
+
+</details>
+
+<details>
+<summary>Resources, Networking, and Platform</summary>
 
 - Native image platforms: `linux/amd64` and `linux/arm64`.
 - Select the installed backend with `TAFFISH_CONTAINER_BACKEND=docker`,
@@ -172,7 +233,7 @@ forwards standard input, standard output, and standard error.
   credentials, reference caching, and remote-resource stability remain the
   user's responsibility. The package smoke tests are fully offline.
 
-### Optional Bismap resources
+#### Optional Bismap resources
 
 Normal extraction needs only your reference and alignment, not a downloaded
 database. Bismap is optional and must match the reference assembly and read
@@ -285,7 +346,7 @@ overwrite. `--dry-run` reports the peak-space estimate (roughly two payload
 copies plus overhead). The reusable download cache may be removed manually
 after successful verification and confirmation that no preparation is running.
 
-### Resource license boundary
+#### Resource license boundary
 
 The software's MIT license does not establish rights to third-party tracks.
 The [Bismap project](https://bismap.hoffmanlab.org/) and
@@ -297,7 +358,10 @@ needed permission before downloading, commercial use, or cross-user sharing;
 `--accept-resource-terms` records an explicit user choice, not a new license grant.
 Source URL, size and digest are fixed in the helper catalog and installed receipt.
 
-## Boundaries
+</details>
+
+<details>
+<summary>Boundaries</summary>
 
 - MethylDackel consumes BS-seq alignments; it does not verify that an input BAM
   was produced by a compatible bisulfite-aware aligner.
@@ -309,7 +373,10 @@ Source URL, size and digest are fixed in the helper catalog and installed receip
 - Smoke tests establish packaging integrity and representative execution, not
   scientific validity for a production dataset.
 
-## Testing
+</details>
+
+<details>
+<summary>Testing</summary>
 
 Build-time checks are tiny, deterministic and offline; full upstream and resource
 regressions run outside the Dockerfile. Manifest smoke covers identity, all four
@@ -322,9 +389,19 @@ SVGs are upstream static images opened with an external browser/viewer; there is
 no interactive report service, port or bundled desktop GUI. Release-specific
 acceptance evidence belongs in the maintainer record, not terminal help.
 
+</details>
+
 ## License and Citation
+
+TAFFISH packaging: `Apache-2.0`.
+
+Upstream license information: MIT.
 
 The TAFFISH packaging files are Apache-2.0 licensed. MethylDackel remains under
 its upstream MIT license, copied into the image. Upstream states that there is
 no dedicated MethylDackel publication and asks users to cite the versioned
 [MethylDackel repository](https://github.com/dpryan79/MethylDackel).
+
+### Citing TAFFISH
+
+Han K et al. [TAFFISH: shell-native command-level reproducibility for bioinformatics](https://doi.org/10.1093/bioinformatics/btag825). *Bioinformatics*. 2026;42(12):btag825.
