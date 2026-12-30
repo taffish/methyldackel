@@ -8,6 +8,12 @@ MethylDackel extracts methylation levels from bisulfite sequencing alignments an
 
 **[Installation](#installation) · [Quick Start](#quick-start) · [Usage](#usage) · [Inputs and Outputs](#inputs-and-outputs) · [Technical Details](#technical-details) · [Citation](#license-and-citation)**
 
+## What's Included
+
+MethylDackel 0.6.2 provides `MethylDackel` for methylation extraction, bias plots and per-read summaries. The patched `perRead` subcommand accepts absolute BAM template lengths up to 2,000 and is unreliable for alignments spanning over 10 kb.
+
+References are separate. Select `methyldackel-resources` to manage optional Bismap tracks. Downloads require explicit network and resource permissions.
+
 ## Installation
 
 New to TAFFISH? [Install TAFFISH](https://github.com/taffish/taffish-docs/blob/main/en/quick-start.en.md#install-taffish) and prepare a supported container backend first.
