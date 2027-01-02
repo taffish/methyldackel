@@ -2,9 +2,14 @@
 
 MethylDackel extracts methylation levels from bisulfite sequencing alignments and reports potential biases.
 
-> If you use TAFFISH in your research, please [cite the TAFFISH paper](https://doi.org/10.1093/bioinformatics/btag825).
+MethylDackel is developed by the [MethylDackel project](https://github.com/dpryan79/MethylDackel). [TAFFISH](https://taffish.com) maintains this package and its container images.
 
-**TAFFISH Tool** · `methyldackel` · `0.6.2-r1` · [Upstream](https://github.com/dpryan79/MethylDackel) · [TAFFISH Hub](https://taffish.github.io/en/apps/methyldackel/0.6.2-r1/)
+> If you find TAFFISH useful in your research, please [cite our paper](https://doi.org/10.1093/bioinformatics/btag825).
+
+**TAFFISH Tool** · `methyldackel` · `0.6.2-r1`
+
+📖 **Documentation** — Find installation instructions and package help on [TAFFISH Hub](https://taffish.github.io/en/apps/methyldackel/0.6.2-r1/).\
+📦 **Container images** — Available on [Docker Hub](https://hub.docker.com/r/taffish/methyldackel) and [GHCR](https://github.com/taffish/methyldackel/pkgs/container/methyldackel).
 
 **[Installation](#installation) · [Quick Start](#quick-start) · [Usage](#usage) · [Inputs and Outputs](#inputs-and-outputs) · [Technical Details](#technical-details) · [Citation](#license-and-citation)**
 
